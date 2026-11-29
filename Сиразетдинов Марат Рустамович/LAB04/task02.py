@@ -1,46 +1,63 @@
+ROUND_DIGITS = 2
+MAX_WITHDRAW_RATIO = 0.5
+PERCENT_DIVISOR = 100
+
+
 class BankAccount:
     """
-    Базовый класс банковского счёта
+    Базовый класс банковского счёта.
 
-    :param owner: имя владельца счёта
-    :param balance: начальный баланс счёта
+    Атрибуты:
+        _owner (str): имя владельца счёта.
+        _balance (float): текущий баланс счёта.
+        _history (list[str]): история операций по счёту.
     """
 
     def __init__(self, owner, balance):
-        if not isinstance(owner, str) or not owner.strip():
+        """
+        Инициализирует базовый банковский счёт
+
+        :param owner: имя владельца счёта
+        :param balance: начальный баланс счёта
+        :raises ValueError: если имя владельца пустое или баланс не число / меньше нуля
+        """
+        self._owner = None
+        self._balance = None
+        self._history = []
+
+        if type(owner) is not str or not owner.strip():
             raise ValueError('Имя владельца должно быть непустой строкой')
-        if not isinstance(balance, (int, float)) or isinstance(balance, bool):
+        if type(balance) not in (int, float):
             raise ValueError('Начальный баланс должен быть числом')
         if balance < 0:
             raise ValueError('Начальный баланс не может быть отрицательным')
 
-        self.__owner = owner.strip()
-        self.__balance = float(balance)
-        self.__history = []
+        self._owner = owner.strip()
+        self._balance = float(balance)
 
-        if self.__balance > 0:
-            self.__history.append(f'Открытие счёта: +{self.__balance} руб.')
+        if self._balance > 0:
+            self._history.append(f'Открытие счёта: +{self._balance} руб.')
 
     @property
     def owner(self):
         """
         Возвращает имя владельца счёта
         """
-        return self.__owner
+        return self._owner
 
     @property
     def balance(self):
         """
         Возвращает текущий баланс счёта
         """
-        return self.__balance
+        return self._balance
 
     @property
     def history(self):
         """
         Возвращает копию истории транзакций
         """
-        return self.__history.copy()
+        return self._history.copy()
 
     def get_history(self):
         """
@@ -48,15 +65,16 @@ class BankAccount:
 
         :return: копия списка строк с историей транзакций
         """
-        return self.__history.copy()
+        return self._history.copy()
 
     def _validate_amount(self, amount):
         """
         Проверяет корректность суммы денежной операции
 
         :param amount: сумма операции
+        :raises ValueError: если сумма не число или меньше/равна нулю
         """
-        if not isinstance(amount, (int, float)) or isinstance(amount, bool):
+        if type(amount) not in (int, float):
             raise ValueError('Сумма операции должна быть числом')
         if amount <= 0:
             raise ValueError('Сумма операции должна быть больше нуля')
@@ -68,17 +86,18 @@ class BankAccount:
         :param new_balance: новое значение баланса
         :param record: текстовое описание операции
         """
-        self.__balance = round(float(new_balance), 2)
-        self.__history.append(record)
+        self._balance = round(float(new_balance), ROUND_DIGITS)
+        self._history.append(record)
 
     def deposit(self, amount):
         """
         Пополняет счёт на указанную сумму
 
         :param amount: сумма пополнения
+        :raises ValueError: если сумма некорректна
         """
         self._validate_amount(amount)
-        new_balance = round(self.__balance + amount, 2)
+        new_balance = round(self._balance + amount, ROUND_DIGITS)
         self._update_balance(
             new_balance,
             f'Пополнение: +{float(amount)} руб. (Баланс: {new_balance} руб.)',
@@ -89,17 +108,18 @@ class BankAccount:
         Снимает указанную сумму со счёта при достаточном балансе
 
         :param amount: сумма снятия
+        :raises ValueError: если сумма некорректна или недостаточно средств на счёте
         """
         self._validate_amount(amount)
-        if amount > self.__balance:
+        if amount > self._balance:
             raise ValueError('Недостаточно средств на счёте')
-        new_balance = round(self.__balance - amount, 2)
+        new_balance = round(self._balance - amount, ROUND_DIGITS)
         self._update_balance(
             new_balance,
             f'Снятие: -{float(amount)} руб. (Баланс: {new_balance} руб.)',
         )
 
-    def get_info(self):
+    def __str__(self):
         """
         Возвращает строку с основной информацией о счёте
 
@@ -119,34 +139,43 @@ class BankAccount:
         :param d: словарь с ключами owner и balance
         :return: новый объект BankAccount
         """
-        return cls(d['owner'], d['balance'])
-
+        return cls(d.get('owner'), d.get('balance'))
 
 class SavingsAccount(BankAccount):
     """
-    Дочерний класс для создания сберегательного счёта, наследник BankAccount
+    Дочерний класс для создания сберегательного счёта, наследник BankAccount.
 
-    :param owner: имя владельца счёта
-    :param balance: начальный баланс счёта
-    :param interest_rate: годовая процентная ставка
+    Атрибуты:
+        _owner (str): имя владельца счёта.
+        _balance (float): текущий баланс счёта.
+        _history (list[str]): история операций по счёту.
+        _interest_rate (float): годовая процентная ставка.
     """
 
     def __init__(self, owner, balance, interest_rate):
+        """
+        Инициализирует сберегательный счёт
+
+        :param owner: имя владельца счёта
+        :param balance: начальный баланс счёта
+        :param interest_rate: годовая процентная ставка
+        :raises ValueError: если процентная ставка не число или меньше/равна нулю
+        """
         super().__init__(owner, balance)
-        if not isinstance(interest_rate, (int, float)) or isinstance(
-            interest_rate, bool
-        ):
+        self._interest_rate = None
+
+        if type(interest_rate) not in (int, float):
             raise ValueError('Процентная ставка должна быть числом')
         if interest_rate <= 0:
             raise ValueError('Процентная ставка должна быть больше нуля')
-        self.__interest_rate = float(interest_rate)
+        self._interest_rate = float(interest_rate)
 
     @property
     def interest_rate(self):
         """
         Возвращает процентную ставку по счёту
         """
-        return self.__interest_rate
+        return self._interest_rate
 
     def apply_interest(self):
         """
@@ -154,12 +183,15 @@ class SavingsAccount(BankAccount):
 
         :return: сумма начисленных процентов
         """
-        interest = round(self.balance * (self.__interest_rate / 100), 2)
+        interest = round(
+            self.balance * (self._interest_rate / PERCENT_DIVISOR),
+            ROUND_DIGITS,
+        )
         if interest > 0:
-            new_balance = round(self.balance + interest, 2)
+            new_balance = round(self.balance + interest, ROUND_DIGITS)
             self._update_balance(
                 new_balance,
-                f'Начисление процентов ({self.__interest_rate}%): '
+                f'Начисление процентов ({self._interest_rate}%): '
                 f'+{interest} руб. (Баланс: {new_balance} руб.)',
             )
         return interest
@@ -169,9 +201,10 @@ class SavingsAccount(BankAccount):
         Снимает средства со сберегательного счёта
 
         :param amount: сумма снятия
+        :raises ValueError: если сумма превышает 50% баланса или некорректна
         """
         self._validate_amount(amount)
-        max_allowed = self.balance * 0.5
+        max_allowed = self.balance * MAX_WITHDRAW_RATIO
         if amount > max_allowed:
             raise ValueError(
                 f'Нельзя снять более 50% баланса за одну операцию '
@@ -179,13 +212,13 @@ class SavingsAccount(BankAccount):
             )
         super().withdraw(amount)
 
-    def get_info(self):
+    def __str__(self):
         """
         Возвращает строку с информацией о сберегательном счёте
 
         :return: строка с описанием счёта и ставкой
         """
-        base_info = super().get_info()
+        base_info = super().__str__()
         return f'{base_info} \nСтавка: {self.interest_rate}%'
 
     @classmethod
@@ -196,7 +229,7 @@ class SavingsAccount(BankAccount):
         :param d: словарь с ключами owner, balance и interest_rate
         :return: новый объект SavingsAccount
         """
-        return cls(d['owner'], d['balance'], d['interest_rate'])
+        return cls(d.get('owner'), d.get('balance'), d.get('interest_rate'))
 
 
 if __name__ == '__main__':
@@ -209,8 +242,8 @@ if __name__ == '__main__':
     sav_acc.apply_interest()
     sav_acc.withdraw(1000)
 
-    print(acc.get_info())
-    print(sav_acc.get_info())
+    print(acc)
+    print(sav_acc)
 
     print('\nОшибки:')
     try:
@@ -241,7 +274,7 @@ if __name__ == '__main__':
         print(f'- {record}')
 
     print('\nПолиморфное поведение метода withdraw')
-    accounts = [BankAccount('Артём', 1800),SavingsAccount('Ольга', 1800, 7.5),]
+    accounts = (BankAccount('Артём', 1800), SavingsAccount('Ольга', 1800, 7.5))
 
     for account in accounts:
         try:

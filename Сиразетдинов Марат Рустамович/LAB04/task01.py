@@ -4,13 +4,22 @@ MAX_CAPACITY = 200
 
 class Transport:
     """
-    Базовый класс транспортного средства
+    Базовый класс транспортного средства.
 
-    :param speed: скорость транспорта
-    :param capacity: вместимость транспорта
+    Атрибуты:
+        _speed (float): текущая скорость транспорта (км/ч).
+        _capacity (int): вместимость транспорта (чел.).
     """
 
     def __init__(self, speed, capacity):
+        """
+        Инициализирует объект транспортного средства
+
+        :param speed: скорость транспорта
+        :param capacity: вместимость транспорта
+        """
+        self._speed = None
+        self._capacity = None
         self.speed = speed
         self.capacity = capacity
 
@@ -19,7 +28,7 @@ class Transport:
         """
         Возвращает текущую скорость транспорта
         """
-        return self.__speed
+        return self._speed
 
     @speed.setter
     def speed(self, value):
@@ -27,21 +36,22 @@ class Transport:
         Устанавливает скорость с проверкой диапазона от 1 до MAX_SPEED
 
         :param value: новое значение скорости
+        :raises ValueError: если скорость не является числом или выходит за диапазон
         """
-        if not isinstance(value, (int, float)) or isinstance(value, bool):
+        if type(value) not in (int, float):
             raise ValueError('Скорость должна быть числом')
         if not (0 < value <= MAX_SPEED):
             raise ValueError(
                 f'Скорость должна быть в диапазоне от 1 до {MAX_SPEED} км/ч'
             )
-        self.__speed = float(value)
+        self._speed = float(value)
 
     @property
     def capacity(self):
         """
         Возвращает текущую вместимость транспорта
         """
-        return self.__capacity
+        return self._capacity
 
     @capacity.setter
     def capacity(self, value):
@@ -49,14 +59,15 @@ class Transport:
         Устанавливает вместимость с проверкой диапазона от 1 до MAX_CAPACITY
 
         :param value: новое значение вместимости
+        :raises ValueError: если вместимость не целое число или выходит за диапазон
         """
-        if not isinstance(value, int) or isinstance(value, bool):
+        if type(value) is not int:
             raise ValueError('Вместимость должна быть целым числом')
         if not (0 < value <= MAX_CAPACITY):
             raise ValueError(f'Вместимость должна быть от 1 до {MAX_CAPACITY}')
-        self.__capacity = value
+        self._capacity = value
 
-    def get_info(self):
+    def __str__(self):
         """
         Возвращает строку с основными характеристиками транспорта
 
@@ -82,20 +93,29 @@ class Transport:
         :param d: словарь с ключами speed и capacity
         :return: новый объект Transport
         """
-        return cls(d['speed'], d['capacity'])
+        return cls(d.get('speed'), d.get('capacity'))
 
 
 class Bus(Transport):
     """
-    Автобус — наследник Transport с поддержкой маршрута
+    Автобус — наследник Transport с поддержкой маршрута.
 
-    :param speed: скорость
-    :param capacity: вместимость
-    :param route: маршрут автобуса
-     """
+    Атрибуты:
+        _speed (float): текущая скорость автобуса.
+        _capacity (int): вместимость автобуса.
+        _route (str): маршрут автобуса.
+    """
 
     def __init__(self, speed, capacity, route):
+        """
+        Инициализирует объект автобуса
+
+        :param speed: скорость
+        :param capacity: вместимость
+        :param route: маршрут автобуса
+        """
         super().__init__(speed, capacity)
+        self._route = None
         self.route = route
 
     @property
@@ -103,7 +123,7 @@ class Bus(Transport):
         """
         Возвращает маршрут автобуса
         """
-        return self.__route
+        return self._route
 
     @route.setter
     def route(self, value):
@@ -111,18 +131,19 @@ class Bus(Transport):
         Устанавливает маршрут автобуса с проверкой на пустую строку
 
         :param value: название маршрута
+        :raises ValueError: если маршрут не строка или строка пустая
         """
-        if not isinstance(value, str) or not value.strip():
-            raise ValueError('Маршрут е должен быть пустой строкой')
-        self.__route = value.strip()
+        if type(value) is not str or not value.strip():
+            raise ValueError('Маршрут не должен быть пустой строкой')
+        self._route = value.strip()
 
-    def get_info(self):
+    def __str__(self):
         """
         Возвращает строку с характеристиками автобуса
 
         :return: строка с описанием и маршрутом
         """
-        base_info = super().get_info()
+        base_info = super().__str__()
         return f'{base_info} \nМаршрут: {self.route}'
 
     @classmethod
@@ -133,19 +154,28 @@ class Bus(Transport):
         :param d: словарь с ключами speed, capacity, route
         :return: новый объект Bus
         """
-        return cls(d['speed'], d['capacity'], d['route'])
-
+        return cls(d.get('speed'), d.get('capacity'), d.get('route'))
 
 class Truck(Transport):
     """
-    Еще один наследник Transport с расчётом стоимости перевозки
+    Грузовик — наследник Transport с расчётом стоимости перевозки.
 
-    :param speed: скорость
-    :param capacity: вместимость
-    :param load_capacity: грузоподъёмность
+    Атрибуты:
+        _speed (float): скорость грузовика.
+        _capacity (int): вместимость грузовика.
+        _load_capacity (float): грузоподъёмность.
     """
+
     def __init__(self, speed, capacity, load_capacity):
+        """
+        Инициализирует объект грузовика
+
+        :param speed: скорость
+        :param capacity: вместимость
+        :param load_capacity: грузоподъёмность
+        """
         super().__init__(speed, capacity)
+        self._load_capacity = None
         self.load_capacity = load_capacity
 
     @property
@@ -153,7 +183,7 @@ class Truck(Transport):
         """
         Возвращает грузоподъёмность грузовика
         """
-        return self.__load_capacity
+        return self._load_capacity
 
     @load_capacity.setter
     def load_capacity(self, value):
@@ -161,12 +191,13 @@ class Truck(Transport):
         Устанавливает грузоподъёмность с проверкой корректности ввода
 
         :param value: новое значение грузоподъёмности
+        :raises ValueError: если грузоподъёмность не число или меньше/равна нулю
         """
-        if not isinstance(value, (int, float)) or isinstance(value, bool):
+        if type(value) not in (int, float):
             raise ValueError('Грузоподъемность должна быть числом')
         if value <= 0:
             raise ValueError('Грузоподъемность должна быть больше нуля')
-        self.__load_capacity = float(value)
+        self._load_capacity = float(value)
 
     def delivery_cost(self, distance):
         """
@@ -174,18 +205,19 @@ class Truck(Transport):
 
         :param distance: расстояние перевозки (км)
         :return: стоимость перевозки
+        :raises ValueError: если расстояние меньше или равно нулю
         """
         if distance <= 0:
             raise ValueError('Расстояние должно быть больше нуля')
         return self.load_capacity * distance
 
-    def get_info(self):
+    def __str__(self):
         """
         Возвращает строку с характеристиками грузовика
 
         :return: строка с описанием и грузоподъёмностью
         """
-        base_info = super().get_info()
+        base_info = super().__str__()
         return f'{base_info}, грузоподъемность: {self.load_capacity}т'
 
     @classmethod
@@ -196,27 +228,37 @@ class Truck(Transport):
         :param d: словарь с ключами speed, capacity, load_capacity
         :return: новый объект Truck
         """
-        return cls(d['speed'], d['capacity'], d['load_capacity'])
+        return cls(d.get('speed'), d.get('capacity'), d.get('load_capacity'))
 
 
 class Taxi(Transport):
     """
-        Новый наследник Transport с расчётом стоимости поездки по тарифу
+    Такси — наследник Transport с расчётом стоимости поездки по тарифу.
+
+    Атрибуты:
+        _speed (float): скорость такси.
+        _capacity (int): вместимость такси.
+        _tariff (float): тариф за километр пути.
+    """
+
+    def __init__(self, speed, capacity, tariff):
+        """
+        Инициализирует объект такси
 
         :param speed: скорость
         :param capacity: вместимость
         :param tariff: тариф за километр пути
         """
-    def __init__(self, speed, capacity, tariff):
         super().__init__(speed, capacity)
+        self._tariff = None
         self.tariff = tariff
 
     @property
     def tariff(self):
         """
         Возвращает текущий тариф такси
-         """
-        return self.__tariff
+        """
+        return self._tariff
 
     @tariff.setter
     def tariff(self, value):
@@ -224,12 +266,13 @@ class Taxi(Transport):
         Устанавливает тариф с проверкой на положительное число
 
         :param value: новое значение тарифа
+        :raises ValueError: если тариф не число или меньше/равен нулю
         """
-        if not isinstance(value, (int, float)) or isinstance(value, bool):
+        if type(value) not in (int, float):
             raise ValueError('Тариф должен быть числом')
         if value <= 0:
             raise ValueError('Тариф должен быть больше нуля')
-        self.__tariff = float(value)
+        self._tariff = float(value)
 
     def trip_cost(self, distance):
         """
@@ -237,18 +280,19 @@ class Taxi(Transport):
 
         :param distance: расстояние поездки
         :return: стоимость поездки
-         """
+        :raises ValueError: если расстояние меньше или равно нулю
+        """
         if distance <= 0:
             raise ValueError('Расстояние должно быть больше нуля')
         return self.tariff * distance
 
-    def get_info(self):
+    def __str__(self):
         """
         Возвращает строку с характеристиками такси
 
         :return: строка с описанием и тарифом
         """
-        base_info = super().get_info()
+        base_info = super().__str__()
         return f'{base_info}, тариф: {self.tariff} руб/км'
 
     @classmethod
@@ -259,23 +303,23 @@ class Taxi(Transport):
         :param d: словарь с ключами speed, capacity, tariff
         :return: новый объект Taxi
         """
-        return cls(d['speed'], d['capacity'], d['tariff'])
+        return cls(d.get('speed'), d.get('capacity'), d.get('tariff'))
 
 
 if __name__ == '__main__':
     print('Создание объектов')
     bus = Bus(65, 40, 'Москва - Лондон')
     truck = Truck(80, 2, 12.5)
-    print(bus.get_info())
-    print(truck.get_info())
+    print(bus)
+    print(truck)
     print(f'Стоимость перевозки: {truck.delivery_cost(100)} руб.\n')
 
     print('Создание объектов через классовый метод')
     taxi_data = {'speed': 95, 'capacity': 4, 'tariff': 25.0}
     taxi = Taxi.from_dict(taxi_data)
     generic_transport = Transport.from_dict({'speed': 50, 'capacity': 5})
-    print(taxi.get_info())
-    print(generic_transport.get_info())
+    print(taxi)
+    print(generic_transport)
     print(f'Стоимость поездки (12 км): {taxi.trip_cost(1200)} руб.\n')
 
     print('Попытка задать недопустимую скорость')
@@ -290,5 +334,4 @@ if __name__ == '__main__':
 
     for vehicle in fleet:
         over_limit = 'Да' if vehicle.over_speedlimit(speed_limit) else 'Нет'
-        print(f"{vehicle.get_info()} | Превышение {speed_limit} км/ч {over_limit}")
-
+        print(f'{vehicle} | Превышение {speed_limit} км/ч {over_limit}')
