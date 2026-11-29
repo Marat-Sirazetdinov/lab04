@@ -1,6 +1,9 @@
 import argparse
 
-OPERATIONS = ("add", "sub", "mul", "div")
+ADD_OPERATION = "add"
+SUB_OPERATION = "sub"
+MUL_OPERATION = "mul"
+DIV_OPERATION = "div"
 DEFAULT_PRECISION = 2
 
 
@@ -12,18 +15,19 @@ def calculate(x, y, operation):
     :param operation:тип математической операции: add, sub, mul, div
     :return:строка с вычислением или ошибка
     """
-    if operation == "add":
-        return x + y
-    elif operation == "sub":
-        return x - y
-    elif operation == "mul":
-        return x * y
-    elif operation == "div":
-        if y == 0:
-            raise ValueError("Ошибка: деление на ноль невозможно")
-        return x / y
-    else:
-        raise ValueError(f"Неизвестная операция: {operation}")
+    match operation:
+        case op if op == ADD_OPERATION:
+            return x + y
+        case op if op == SUB_OPERATION:
+            return x - y
+        case op if op == MUL_OPERATION:
+            return x * y
+        case op if op == DIV_OPERATION:
+            if y == 0:
+                raise ValueError("Ошибка: деление на ноль невозможно")
+            return x / y
+        case _:
+            raise ValueError(f"Неизвестная операция: {operation}")
 
 
 def save_to_file(filename, text):
@@ -41,8 +45,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Калькулятор для выполнения операций над двумя числами")
     parser.add_argument("x", type=float, help="первое число")
     parser.add_argument("y", type=float, help="второе число")
-    parser.add_argument("--operation", choices=OPERATIONS, help="операции: add, sub, mul, div")
-    parser.add_argument("--precision",type=int, default=DEFAULT_PRECISION, help=f"количество знаков после запятой по умолчанию - {DEFAULT_PRECISION}")
+    parser.add_argument(
+        "--operation",
+        choices=(ADD_OPERATION, SUB_OPERATION, MUL_OPERATION, DIV_OPERATION),
+        help="операции: add, sub, mul, div",
+    )
+    parser.add_argument("--precision", type=int, default=DEFAULT_PRECISION, help=f"количество знаков после запятой по умолчанию - {DEFAULT_PRECISION}")
     parser.add_argument("--file", help="имя файла для сохранения результата")
     args = parser.parse_args()
 

@@ -1,6 +1,7 @@
 import argparse
 
-SORT_CHOICES = ('asc', 'desc', 'none')
+SORT_ASC = 'asc'
+SORT_DESC = 'desc'
 
 
 def process_strings(strings, min_length, unique_only, sort_order):
@@ -20,9 +21,9 @@ def process_strings(strings, min_length, unique_only, sort_order):
     if unique_only:
         result = list(dict.fromkeys(result))
 
-    if sort_order == 'asc':
+    if sort_order == SORT_ASC:
         result = sorted(result)
-    elif sort_order == 'desc':
+    elif sort_order == SORT_DESC:
         result = sorted(result, reverse=True)
 
     return result
@@ -30,17 +31,17 @@ def process_strings(strings, min_length, unique_only, sort_order):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Скрипт для подсчета и фильтрации строк')
-    parser.add_argument('strings',nargs='+',help='список строк для обработки')
-    parser.add_argument('--count', action='store_true',help='вывести только итоговое количество строк')
-    parser.add_argument('--unique', action='store_true',help='оставить только уникальные строки')
+    parser.add_argument('strings', nargs='+', help='список строк для обработки')
+    parser.add_argument('--count', action='store_true', help='вывести только итоговое количество строк')
+    parser.add_argument('--unique', action='store_true', help='оставить только уникальные строки')
     parser.add_argument('--min-length', type=int, help='минимальная длина строки')
-    parser.add_argument('--sort',choices=SORT_CHOICES, default='none',help='тип сортировки - asc, desc, none')
+    parser.add_argument('--sort', choices=(SORT_ASC, SORT_DESC), default=None, help='тип сортировки')
     args = parser.parse_args()
 
     if args.min_length is not None and args.min_length < 0:
         parser.error('Минимальная длина строки не может быть отрицательной')
 
-    processed = process_strings(args.strings, args.min_length, args.unique, args.sort,)
+    processed = process_strings(args.strings, args.min_length, args.unique, args.sort)
 
     if args.count:
         length_of_processed = len(processed)

@@ -50,4 +50,5 @@ if __name__ == '__main__':
     parser.add_argument('--formally', action='store_true', help='Флаг официального приветствия')
     args = parser.parse_args()
 
-    print(greeting_creator(args.name, args.age, args.formally))
+    greeting = greeting_creator(args.name, args.age, args.formally)
+    print(greeting)
