@@ -2,6 +2,12 @@ ALPHABET = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
 
 
 def text_to_numbers(text):
+    """
+    Преобразует русский текст в строку порядковых номеров букв алфавита.
+
+    :param text: Исходный текст для шифрования
+    :return: Строка чисел, разделённых пробелами (пробел заменяется на '-')
+    """
     result = []
     for char in text.lower():
         if char in ALPHABET:
@@ -12,6 +18,12 @@ def text_to_numbers(text):
 
 
 def numbers_to_text(numbers_str):
+    """
+    Расшифровывает последовательность порядковых номеров обратно в текст.
+
+    :param numbers_str: Строка чисел, разделённых пробелами (символ '-' обозначает пробел)
+    :return: Расшифрованная строка текста
+    """
     result = []
     for item in numbers_str.split():
         if item == "-":
@@ -19,19 +31,23 @@ def numbers_to_text(numbers_str):
             continue
 
         if not item.isdigit():
-            raise ValueError(f"Ошибка: '{item}' не является целым положительным числом")
+            raise ValueError(
+                f"Ошибка: '{item}' не является целым положительным числом"
+            )
 
         num = int(item)
         if 1 <= num <= len(ALPHABET):
             result.append(ALPHABET[num - 1])
         else:
-            raise ValueError(f"Ошибка: число {num} выходит за пределы шифра).")
+            raise ValueError(f"Ошибка: число {num} выходит за пределы шифра.")
 
     return "".join(result)
 
 
 if __name__ == "__main__":
-    choice = input("Выберите режим: 1 - текст в числа, 2 - числа в текст: ").strip()
+    choice = input(
+        "Выберите режим: 1 - текст в числа, 2 - числа в текст: "
+    ).strip()
 
     if choice == "1":
         user_text = input("Введите текст на русском: ")

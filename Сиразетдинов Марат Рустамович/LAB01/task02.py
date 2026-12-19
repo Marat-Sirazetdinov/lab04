@@ -1,8 +1,8 @@
-COURSES = ["Программирование", "Биоинженерия", "Химия"]
+COURSES = ("Программирование", "Биоинженерия", "Химия")
 MIN_GRADE, MAX_GRADE = 2, 5
 
 
-def main():
+if __name__ == "__main__":
     students = {}
 
     print(f"Введите данные студентов (курсы: {', '.join(COURSES)})")
@@ -56,8 +56,4 @@ def main():
         print(f"Минимальная оценка: {min(all_grades)}")
         print(f"Максимальная оценка: {max(all_grades)}")
     else:
-        print("Нет данных о студентах.")
-
-
-if __name__ == "__main__":
-    main()
+        print("Нет данных о студентах")

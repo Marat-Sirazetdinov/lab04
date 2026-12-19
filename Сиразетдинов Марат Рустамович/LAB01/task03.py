@@ -1,25 +1,30 @@
 import string
 
+VOWELS = "аеёиоуыэюяaeiouy"
+CONSONANTS = "бвгджзйклмнпрстфхцчшщbcdfghjklmnpqrstvwxz"
+PUNCTUATION = string.punctuation
 
-def analyze_text(text: str) -> None:
+
+def analyze_text(text):
+    """
+    Анализирует переданный текст и выводит статистику по словам и символам.
+
+    :param text: Входная строка для анализа
+    :return: None
+    """
     words_tuple = tuple(text.split())
-
     unique_words_count = len(set(word.lower() for word in words_tuple))
-
-    vowels_set = set("аеёиоуыэюяaeiouy")
-    consonants_set = set("бвгджзйклмнпрстфхцчшщbcdfghjklmnpqrstvwxz")
-    punctuation_set = set(string.punctuation)
 
     vowels_count = 0
     consonants_count = 0
     punctuation_count = 0
 
     for char in text.lower():
-        if char in vowels_set:
+        if char in VOWELS:
             vowels_count += 1
-        elif char in consonants_set:
+        elif char in CONSONANTS:
             consonants_count += 1
-        elif char in punctuation_set:
+        elif char in PUNCTUATION:
             punctuation_count += 1
 
     print(f"Кортеж слов: {words_tuple}")
