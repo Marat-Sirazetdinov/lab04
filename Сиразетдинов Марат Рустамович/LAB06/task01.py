@@ -34,9 +34,10 @@ def write_emails(emails, output_path):
     :param output_path: путь к выходному файлу
     :return:
     """
+    if not emails:
+        return
     with open(output_path, 'w', encoding='utf-8') as file:
-        if emails:
-            file.write('\n'.join(emails) + '\n')
+        file.write('\n'.join(emails) + '\n')
 
 
 if __name__ == '__main__':
