@@ -1,64 +1,61 @@
 import argparse
 import re
 
-DEFAULT_INPUT_FILE = 'input.txt'
+EMAIL_PATTERN = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
 
 
-def find_lines_with_word(lines, word):
+def extract_emails(text):
     """
-    Находит все строки, содержащие указанное слово без учёта регистра
-    :param lines: список строк для поиска
-    :param word: искомое слово
-    :return: список строк, в которых найдено слово
+    Находит все email-адреса в переданном тексте с помощью регулярного выражения
+    :param text: исходный текст для поиска
+    :return: список найденных email-адресов
     """
-    pattern = re.compile(rf'\b{re.escape(word)}\b', re.IGNORECASE)
-    return [line.rstrip('\n') for line in lines if pattern.search(line)]
+    return re.findall(EMAIL_PATTERN, text)
 
 
-def read_lines(file_path):
+def read_file(file_path):
     """
-    Читает содержимое текстового файла построчно
+    Читает содержимое текстового файла
     :param file_path: путь к входному файлу
-    :return: список строк из файла
+    :return: содержимое файла в виде строки
     """
     try:
         with open(file_path, 'r', encoding='utf-8') as file:
-            return file.readlines()
-    except FileNotFoundError as error:
-        raise FileNotFoundError(f'Входной файл не найден: {file_path}') from error
+            return file.read()
+    except FileNotFoundError:
+        raise FileNotFoundError(f'Входной файл не найден: {file_path}')
 
 
-def write_lines(lines, output_path):
+def write_emails(emails, output_path):
     """
-    Записывает найденные строки в выходной файл
-    :param lines: список строк для записи
+    Записывает список email-адресов в выходной файл по одному на строку
+    :param emails: список email-адресов
     :param output_path: путь к выходному файлу
-    :return:
     """
+    if not emails:
+        return
     with open(output_path, 'w', encoding='utf-8') as file:
-        if lines:
-            file.write('\n'.join(lines) + '\n')
+        file.write('\n'.join(emails) + '\n')
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Скрипт для поиска строк с заданным словом в текстовом файле')
-    parser.add_argument('word', help='слово для поиска в файле')
-    parser.add_argument('--input',default=DEFAULT_INPUT_FILE, help=f'путь к входному файлу (по умолчанию {DEFAULT_INPUT_FILE})')
+    parser = argparse.ArgumentParser(description='Скрипт для поиска email-адресов в текстовом файле')
+    parser.add_argument('input_file', help='путь к входному текстовому файлу')
     parser.add_argument('--output', help='путь к выходному файлу для сохранения результатов')
     args = parser.parse_args()
 
     try:
-        file_lines = read_lines(args.input)
+        content = read_file(args.input_file)
     except FileNotFoundError as error:
         parser.error(str(error))
 
-    matched_lines = find_lines_with_word(file_lines, args.word)
+    found_emails = extract_emails(content)
 
     if args.output:
-        write_lines(matched_lines, args.output)
+        write_emails(found_emails, args.output)
         print(f'Результаты сохранены в файл: {args.output}')
     else:
-        for line in matched_lines:
-            print(line)
+        for email in found_emails:
+            print(email)
 
-    print(f'Найдено строк: {len(matched_lines)}')
+    print(f'Найдено email-адресов: {len(found_emails)}')

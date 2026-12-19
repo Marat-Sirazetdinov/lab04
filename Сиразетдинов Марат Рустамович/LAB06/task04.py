@@ -45,7 +45,6 @@ def write_matches(matches, output_path):
     Записывает найденные совпадения в выходной файл по одному на строку
     :param matches: список найденных совпадений
     :param output_path: путь к выходному файлу
-    :return:
     """
     with open(output_path, 'w', encoding='utf-8') as file:
         if matches:

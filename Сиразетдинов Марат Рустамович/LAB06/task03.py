@@ -49,7 +49,6 @@ def write_lines(lines, output_path):
     Записывает найденные строки в выходной файл
     :param lines: список строк для записи
     :param output_path: путь к выходному файлу
-    :return:
     """
     with open(output_path, 'w', encoding='utf-8') as file:
         if lines:

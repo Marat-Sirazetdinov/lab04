@@ -2,7 +2,7 @@ import argparse
 import re
 
 PATTERNS = {
-    'digits': r'\b\d+(?:[.,]\d+)?\b', #верные ли паттерны
+    'digits': r'\b\d+(?:[.,]\d+)?\b',
     'phones': (
         r'(?<!\w)(?:'
         r'\+7\d{10}'
@@ -72,7 +72,6 @@ def write_lines(lines, output_path):
     Записывает отфрматированные строки в выходной файл по одному на строку
     :param lines: список строк для записи
     :param output_path: путь к выходному файлу
-    :return:
     """
     try:
         with open(output_path, 'w', encoding='utf-8') as file:
